@@ -211,3 +211,30 @@ async function loadWeather(){await konumBul();const el=$('#wthr');if(!el)return;
 window.YKS_APP={getData:()=>S,replaceCloudData:data=>{S=Object.assign({st:{},q:{},den:[],done:{},log:[],lim:{},pom:{focus:25,rest:5,mode:'focus',rem:1500,end:0,running:false,rounds:0,goal:240,sessions:[],topic:'free',activeTopic:'free'}},data||{});S.pom=Object.assign({focus:25,rest:5,mode:'focus',rem:1500,end:0,running:false,rounds:0,goal:240,sessions:[],topic:'free',activeTopic:'free'},S.pom||{});if(!Array.isArray(S.pom.sessions))S.pom.sessions=[];try{localStorage.setItem('yks27',JSON.stringify(S))}catch(e){}render()},queueCloudSave:null};
 route();loadWeather();setInterval(loadWeather,30*60*1000);
 </script><script src="tema.js"></script><script src="firebase-config.js?v=auth1"></script><script type="module" src="cloud.js"></script><script src="kar.js"></script></body></html>
+<style>
+  body { cursor: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACh0lEQVR4AdTVvWoUURjG8RlRkRgLbYVYWBhBvIO0Ft6AKcWrsBM7r0Is4w1Y2OYORDAWFgZstTAGUWGd34QnOXNmk824SMiy/z3v93nmzAx7oTnjz1ICZt1nWf1LCVh2c/3nT8DO99mMcnzc83tAGT+InO73n07g+ftfvYjXn3/3u8TvnYk/kwWsX2tbe2TTrInLTeFEAY4V9cBn9y632Nr901hR1+hDHa/9gYDureq/ZVGOuYydxq77+sHdT907ENB2HwVRXg+Ru/tmfxbm+WIh/ZnXje9vX/LWgQCBFOXeigUbf3i40uLHu29N4EM+tVkzJ3MTzzoSIFE+UO5zBttQHrtPb/ZXk1UsefX6xFDO45eMBDguKPJwuTL22osv/avHDns72zEP19Tp0y9hHtg1IwEKKE4zv+TG462REPnj4uaYp2YeIwF1sePU6KjBttnKxpPZz09vGytfXB7s9LFRzxXDSIBgiaNEYl9fbbaIb+WDDfVgL2KhAFeCDHK1iG/lgw31YC9iJKB+WHIlHi4Y6Gr3t1+2V24/aKx8cXmw08dGPVcMIwGCivP+8kuyWRljHxc3xzw18xgJ8LBAseYcZR4u8bC6vhHzcE2dPv0S690fGNg1IwEKSsWbaxebHOfV+9ele3LUWQWTV69PDOU8fslIQPd/0b/n3t+ykG2wK4PNAh/y6koyJ3PLHHsgIEU5rke3LqkZYJMgEdvKL0l/5mV+WTMQ4A8DZUGGlLHT2HWfuah7BwLqJOWo4x4uuM9W1DX6UMdr/0QBdTE/D1TubdbE1UxhsgDDs2mOOb7cVCYLKI/1zurRdmX8KLrYmixg8chpFedbwLzXatr1N81/P4FFgv4CAAD//24keUMAAAAGSURBVAMA/ut7UNLMxHIAAAAASUVORK5CYII=") 16 16, auto; }
+  .ice-dust {
+    position: fixed; pointer-events: none; z-index: 9999;
+    image-rendering: pixelated; transition: transform .7s ease-out, opacity .7s ease-out;
+  }
+</style>
+<script>
+  (() => {
+    const colors = ["#FFFFFF", "#E1F5FE", "#81D4FA", "#29B6F6"];
+    let lx = 0, ly = 0;
+    window.addEventListener("pointermove", (e) => {
+      if (Math.hypot(e.clientX - lx, e.clientY - ly) < 18) return;
+      lx = e.clientX; ly = e.clientY;
+      const dot = document.createElement("div");
+      const s = Math.random() < 0.35 ? 3 : 2;
+      dot.className = "ice-dust";
+      dot.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;width:${s}px;height:${s}px;background:${colors[Math.floor(Math.random()*colors.length)]};opacity:.95;`;
+      document.body.appendChild(dot);
+      requestAnimationFrame(() => {
+        dot.style.transform = `translate(${(Math.random()-0.5)*18}px, ${14+Math.random()*16}px)`;
+        dot.style.opacity = "0";
+      });
+      setTimeout(() => dot.remove(), 750);
+    });
+  })();
+</script>
