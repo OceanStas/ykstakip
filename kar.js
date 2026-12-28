@@ -4,7 +4,7 @@
   var KUTULAR = ".card, .winter-head"; // üstünde kar birikecek kutular
   var KALINLIK = 7;       // kutulardaki en fazla kar (piksel)
   var ZEMIN = 10;         // alttaki en fazla kar (piksel)
-  var BIRIKME = 1.0;      // birikme hızı
+  var BIRIKME = 0.8;      // birikme hızı
   var RENK = "#ececec";   // kar rengi
 
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -19,7 +19,8 @@
   var ctx = canvas.getContext("2d");
   var w, h, taneler = [], kutular = [], toplar = [], tutulan = null;
   var zemin = { el: null, kar: [] }, kayitlar = new WeakMap();
-  var onceki = 0, sonTarama = -1000, sonX = 0;
+  var onceki = 0, sonTarama = -1000, sonX = 0, liste = [zemin], sonKontrol = -1000, kontrol = true;
+  var TELEFON = window.innerWidth < 600;
 
   function yeniTane(y) {
     return { x: Math.random() * w, y: y, r: Math.random() * 1.3 + 0.7,
@@ -28,7 +29,7 @@
   }
 
   function boyutlandir() {
-    var oran = window.devicePixelRatio || 1;
+    var oran = Math.min(window.devicePixelRatio || 1, TELEFON ? 1.5 : 2);
     var genislik = document.documentElement.clientWidth;
     h = window.innerHeight;
     canvas.width = genislik * oran;
@@ -39,7 +40,7 @@
     if (genislik !== w) {
       w = genislik;
       taneler = [];
-      var adet = Math.round(w * h / 14000);
+      var adet = Math.round(w * h / (TELEFON ? 22000 : 14000));
       for (var i = 0; i < adet; i++) taneler.push(yeniTane(Math.random() * h));
     }
   }
@@ -52,10 +53,11 @@
       var k = y.el.getBoundingClientRect();
       y.x = k.left + 8; y.gen = k.width - 16; y.ust = k.top;
       y.gorunur = y.gen > 40 && k.top > 0 && k.top < h - TABAN;
-      if (y.gorunur) { // menü gibi bir şeyin altında kaldıysa çizme
+      if (y.gorunur && kontrol) { // menü gibi bir şeyin altında kaldıysa çizme
         var ustteki = document.elementFromPoint(k.left + k.width / 2, k.top + 3);
-        y.gorunur = !ustteki || y.el.contains(ustteki);
+        y.ortulu = !!ustteki && !y.el.contains(ustteki);
       }
+      y.gorunur = y.gorunur && !y.ortulu;
     }
     var n = Math.max(1, Math.ceil(y.gen / ADIM));
     while (y.kar.length < n) y.kar.push(0);
@@ -161,17 +163,22 @@
   window.addEventListener("resize", boyutlandir);
 
   function ciz(zaman) {
+    // telefonda saniyede 30 kare yeterli
+    if (TELEFON && zaman - onceki < 32) { requestAnimationFrame(ciz); return; }
     var dt = Math.min((zaman - onceki) / 1000, 0.05);
     onceki = zaman;
     if (zaman - sonTarama > 1000) { tara(); sonTarama = zaman; }
-    yuzeyler().forEach(olc);
+    liste = yuzeyler();
+    kontrol = zaman - sonKontrol > 500;
+    if (kontrol) sonKontrol = zaman;
+    liste.forEach(olc);
     ctx.clearRect(0, 0, w, h);
 
     taneler.forEach(function (t, i) {
       var eskiY = t.y;
       t.y += t.hiz * dt;
       t.x += Math.sin(zaman / 1400 + t.faz) * 8 * dt;
-      var konan = yuzeyler().filter(function (y) {
+      var konan = liste.filter(function (y) {
         return y.gorunur && t.x > y.x && t.x < y.x + y.gen && eskiY < y.ust && t.y >= y.ust;
       })[0];
       // tanelerin bir kısmı konar, gerisi yanından geçer
@@ -185,7 +192,7 @@
     });
     ctx.globalAlpha = 1;
 
-    yuzeyler().forEach(yuzeyCiz);
+    liste.forEach(yuzeyCiz);
     toplar.forEach(function (top) {
       var y = top.yuzey;
       if (!y.gorunur) return;
