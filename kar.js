@@ -4,7 +4,7 @@
   var KUTULAR = ".card, .winter-head"; // üstünde kar birikecek kutular
   var KALINLIK = 7;       // kutulardaki en fazla kar (piksel)
   var ZEMIN = 10;         // alttaki en fazla kar (piksel)
-  var BIRIKME = 0.8;      // birikme hızı
+  var BIRIKME = 1.0;      // birikme hızı
   var RENK = "#ececec";   // kar rengi
 
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
