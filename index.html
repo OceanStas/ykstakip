@@ -40,7 +40,27 @@ button.l{background:none;border:0;color:var(--acc);font:inherit;cursor:pointer;p
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 textarea{width:100%;min-height:90px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;font:12px monospace}
 details summary{cursor:pointer;font-weight:500}
-</style></head><body>
+
+:root{--bg:#07121b;--card:#10212c;--ink:#eef7ff;--mut:#a7bdc9;--line:#294352;--acc:#7ed7ed;--ok:#69d5b1;--warn:#ffd477;color-scheme:dark}
+body{background:radial-gradient(ellipse at 50% -25%,#254353 0,#101e2a 43%,#07121b 78%);transition:background 1.2s ease;cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ctext x='2' y='25' font-size='24'%3E%E2%9D%84%3C/text%3E%3C/svg%3E") 4 4,auto}
+body[data-phase="day"]{background:radial-gradient(ellipse at 50% -30%,#557c91 0,#233c4b 45%,#0b1922 82%)}
+button,a,select,input{cursor:pointer}input{cursor:text}
+main{position:relative;z-index:2;padding-bottom:30px}nav{z-index:4;background:rgba(13,27,37,.96);backdrop-filter:blur(12px)}
+.card{background:rgba(16,33,44,.91);box-shadow:0 8px 24px #02070b55;backdrop-filter:blur(5px)}
+.winter-head{border:1px solid #54788a;border-radius:14px;padding:12px 14px;margin:0 0 14px;background:linear-gradient(125deg,#173347dd,#152431e8 55%,#263443dd);box-shadow:0 8px 25px #02070b66;position:relative;overflow:hidden}
+.winter-head:after{content:'✧  ·  ❄  ·  ✧';position:absolute;right:12px;top:6px;color:#d6f5ff66;letter-spacing:6px;pointer-events:none}
+.winter-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.winter-brand{font-weight:600;font-size:15px;color:#def5ff}.winter-count{font-size:12px;color:#c8e4ef}.winter-count b{font-size:18px;color:#fff}.winter-quote{margin-top:8px;font-size:13px;font-style:italic;color:#d7e9f0;max-width:570px}.winter-weather{margin-top:5px;font-size:12px;color:#b7d0dc}.winter-weather b{color:#fff}
+.winter-edge{position:fixed;inset:auto 0 48px;z-index:1;height:130px;pointer-events:none;display:flex;justify-content:space-between;align-items:flex-end;padding:0 8px 0;font-size:clamp(27px,5vw,62px);filter:drop-shadow(0 6px 4px #02070b88);opacity:.9}
+.winter-edge .cabin{font-size:clamp(32px,6vw,76px);display:inline-block;transform:translateY(1px)}.winter-edge .forest{font-size:clamp(22px,4vw,48px)}
+.snowbank{position:fixed;z-index:1;bottom:44px;height:32px;left:-3vw;right:-3vw;pointer-events:none;background:linear-gradient(180deg,#d6f2f6,#90bdc9 70%,#6f9da9);border-radius:55% 48% 0 0 / 44% 60% 0 0;box-shadow:0 -4px 16px #c9f3ff55}
+.snowbank:before,.snowbank:after{content:'';position:absolute;bottom:8px;background:#dff7fa;border-radius:50%}.snowbank:before{width:35vw;height:34px;left:-2vw}.snowbank:after{width:26vw;height:23px;right:4vw}
+#snow{position:fixed;inset:0;z-index:3;pointer-events:none;width:100%;height:100%}
+.focus-clock{font-variant-numeric:tabular-nums;text-shadow:0 0 25px #82dbf277}
+.focus-topic{margin:12px auto 4px;max-width:420px;text-align:left}.focus-topic select{background:var(--bg)}
+.session-list{max-height:260px;overflow:auto}.session-row{padding:7px 0;border-bottom:1px solid var(--line)}.session-row:last-child{border-bottom:0}
+@media(max-width:520px){.winter-edge .right-scene{display:none}.winter-head{padding-right:9px}.winter-count b{font-size:16px}.winter-quote{max-width:90%}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style></head><body><canvas id="snow" aria-hidden="true"></canvas><div class="winter-edge" aria-hidden="true"><div class="left-scene"><span class="forest">🌲🌲</span><span class="cabin">🏠</span><br>⛄</div><div class="right-scene">⛄<span class="forest">🌲🌲</span></div></div><div class="snowbank" aria-hidden="true"></div>
 <main id="app"></main>
 <nav id="nav"></nav>
 <script>
@@ -50,8 +70,9 @@ const GUN=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartes
 const T=D.t.map((r,i)=>({i,d:/^(AYT )?Geometri/.test(r[1])?r[0].slice(0,3)+' Geometri':r[0],k:r[1],z:r[3],h:r[4],r:r[5],q:r[6],s:r[7],e:r[8]}));
 const WK=[['Pazartesi','Matematik','Fizik'],['Salı','Geometri','Kimya'],['Çarşamba','Matematik','Biyoloji'],['Perşembe','Geometri','Fizik'],['Cuma','Matematik','Kimya']];
 D.tpl=[...WK.flatMap(([g,a,b])=>[[g,'09:00–11:30',a,'Konu çalışması',2.5],[g,'11:45–13:15',a,'Soru çözümü',1.5],[g,'14:30–16:30',b,'Konu çalışması + soru çözümü',2],[g,'19:00–20:00','Türkçe','Paragraf (günlük 20 soru) + dil bilgisi',1],[g,'20:15–21:00','Yanlış defteri','Yanlış / tekrar',.75]]),...D.tpl.filter(r=>r[0]=='Cumartesi'||r[0]=='Pazar')];
-let S={st:{},q:{},den:[],done:{},log:[],lim:{}};
+let S={st:{},q:{},den:[],done:{},log:[],lim:{},pom:{focus:25,rest:5,mode:'focus',rem:1500,end:0,running:false,rounds:0,goal:240,sessions:[],topic:'free',activeTopic:'free'}};
 try{const x=localStorage.getItem('yks27');if(x)S=Object.assign(S,JSON.parse(x))}catch(e){}
+S.pom=Object.assign({focus:25,rest:5,mode:'focus',rem:1500,end:0,running:false,rounds:0,goal:240,sessions:[],topic:'free',activeTopic:'free'},S.pom||{});if(!Array.isArray(S.pom.sessions))S.pom.sessions=[];
 const save=()=>{try{localStorage.setItem('yks27',JSON.stringify(S))}catch(e){}};
 let msg='';
 const DK=x=>x.d.replace(/^(TYT|AYT) /,'');
@@ -70,7 +91,7 @@ const stN=['Başlanmadı','Çalışılıyor','Bitti','Tekrar edildi'];
 const pct=(a,b)=>b?Math.round(a/b*100):0;
 const hhh=x=>String(x).replace('.',',');
 let view='bugun',flt='Tümü',open=-1,showAll=false;
-const TABS=[['bugun','Bugün'],['konular','Konular'],['deneme','Deneme'],['ilerleme','İlerleme'],['hafta','Takvim'],['daha','Daha fazla']];
+const TABS=[['bugun','Bugün'],['konular','Konular'],['deneme','Deneme'],['ilerleme','İlerleme'],['hafta','Takvim'],['odak','Odak'],['daha','Daha fazla']];
 function nav(){$('#nav').innerHTML=TABS.map(t=>`<a href="#${t[0]}" class="${view==t[0]?'on':''}">${t[1]}</a>`).join('')}
 function qs(x){const a=(S.q[x.i]||[0,0,0]).slice();S.log.forEach(l=>{if(l.i===x.i){a[0]+=l.c;a[1]+=l.d;a[2]+=l.y}});return a}
 function gs(g){const a=[0,0,0];T.filter(x=>DK(x)==g).forEach(x=>{const v=qs(x);a[0]+=v[0];a[1]+=v[1];a[2]+=v[2]});S.log.forEach(l=>{if(l.i<0&&l.g==g){a[0]+=l.c;a[1]+=l.d;a[2]+=l.y}});return a}
@@ -140,12 +161,24 @@ function daha(){
  <h2>Kaynak kitaplar</h2><div class="mut">Seviyene uygun 1 ana kaynak seç, bitir.</div>${g.map(x=>`<details class="card"><summary>${esc(x)}</summary>${D.books.filter(b=>b[0]==x).map(b=>`<div class="topic"><div class="t">${esc(b[2])}</div><div class="mut">${esc(b[1])}${b[3]?' · '+esc(b[3]):''}</div></div>`).join('')}</details>`).join('')}
  <h2>Soru kayıt geçmişi</h2><div class="mut">Girdiğin tüm kayıtlar tarih ve saatiyle günlere göre saklanır. Gün başlığına dokununca açılır.</div><div class="card" style="max-height:480px;overflow-y:auto">${hist()}</div>
  <h2>Yedekle ve geri yükle</h2><div class="card"><div class="mut">Veriler bu tarayıcıda saklanır. Telefon değiştirirsen metni kopyalayıp yeni yerde yapıştır.</div><textarea id="bk" aria-label="Yedek"></textarea><p><button class="p" id="bc">Yedeği göster</button> <button class="chip" id="br">Yapıştırılanı yükle</button> <button class="chip" id="th">Tema değiştir</button></p></div>`}
-function render(){nav();$('#app').innerHTML={bugun,konular,deneme,ilerleme,hafta,daha}[view]();}
-function route(){const h=location.hash.slice(1);view=['bugun','konular','deneme','ilerleme','hafta','daha'].includes(h)?h:'bugun';render();scrollTo(0,0)}
+function todayKey(){const d=today();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function workedToday(){return S.pom.sessions.filter(x=>x.day===todayKey()).reduce((a,x)=>a+(+x.minutes||0),0)}
+function topicName(id){if(id==='free')return 'Serbest zaman / Deneme çözümü';const x=T.find(t=>String(t.i)===String(id));return x?x.d+' · '+x.k:'Serbest zaman / Deneme çözümü'}
+function odak(){const p=S.pom,rem=p.running?Math.max(0,Math.ceil((p.end-Date.now())/1000)):p.rem,total=(p.mode=='focus'?p.focus:p.rest)*60,mins=String(Math.floor(rem/60)).padStart(2,'0'),secs=String(rem%60).padStart(2,'0'),pctDone=Math.max(0,Math.min(100,Math.round((1-rem/total)*100))),done=workedToday(),left=Math.max(0,(+p.goal||240)-done),daySessions=p.sessions.filter(x=>x.day===todayKey()).slice().reverse();
+ return `<h1>Odak zamanı</h1><div class="mut">Çalışma süreni seç, konunu belirle ve başladığında hedefinden düşen süreyi takip et.</div><div class="card" style="text-align:center;padding:24px 16px"><div class="mut" id="pstate">${p.mode=='focus'?'Odaklanma':'Mola'}${p.running?' · çalışıyor':''}</div><div class="big focus-clock" id="pclock" style="font-size:64px;margin:14px 0">${mins}:${secs}</div><div class="bar"><i id="pbar" style="width:${pctDone}%"></i></div><div class="focus-topic"><label for="ptopic">Çalışılacak konu</label><select id="ptopic" ${p.running?'disabled':''}><option value="free" ${p.topic==='free'?'selected':''}>Serbest zaman / Deneme çözümü</option>${DERS.map(g=>`<optgroup label="${esc(g)}">${T.filter(x=>DK(x)==g).map(x=>`<option value="${x.i}" ${String(p.topic)===String(x.i)?'selected':''}>${esc(x.k)}</option>`).join('')}</optgroup>`).join('')}</select></div><p><button class="p" id="pstart">${p.running?'Duraklat':'Başlat'}</button> <button class="chip" id="preset">Sıfırla</button> <button class="chip" id="pswitch">${p.mode=='focus'?'Molaya geç':'Odaklanmaya geç'}</button></p><div class="mut">Tamamlanan odak turu: <b id="prounds">${p.rounds}</b></div></div>
+ <h2>Çalışma hedefi</h2><div class="card"><div class="row"><div class="g"><div class="t"><span id="pdone">${hhh((done/60).toFixed(1))}</span> / ${hhh((p.goal/60).toFixed(1))} saat tamamlandı</div><div class="mut"><span id="pleft">${hhh((left/60).toFixed(1))}</span> saat hedef kaldı · yalnız tamamlanan odak oturumları eklenir</div><div class="bar"><i id="pgoalbar" style="width:${Math.min(100,Math.round(done/Math.max(1,p.goal)*100))}%"></i></div></div></div><div class="grid grid2"><div><label>Günlük çalışma hedefi (dk, en çok 360)</label><input id="pgoal" type="number" min="1" max="360" step="1" value="${p.goal}"></div><div><label>Odak süresi (dk, en çok 360)</label><input id="pfocus" type="number" min="1" max="360" step="1" value="${p.focus}"></div><div><label>Mola süresi (dk, en çok 120)</label><input id="prest" type="number" min="1" max="120" step="1" value="${p.rest}"></div></div><p><button class="p" id="psave">Süreleri kaydet</button></p></div>
+ <h2>Bugünkü odak kayıtları</h2><div class="card session-list">${daySessions.length?daySessions.map(x=>`<div class="session-row"><div class="t">${esc(x.topic)} · ${x.minutes} dk</div><div class="mut">${esc(x.time||'')}</div></div>`).join(''):'<div class="mut">Bugün tamamlanan odak oturumu yok.</div>'}</div>`}
+function timerTick(){const p=S.pom;if(p.running){p.rem=Math.max(0,Math.ceil((p.end-Date.now())/1000));if(p.rem===0){if(p.mode==='focus'){p.rounds++;p.sessions.push({day:todayKey(),minutes:p.focus,topic:topicName(p.activeTopic),time:new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})});if(p.sessions.length>1000)p.sessions=p.sessions.slice(-1000)}p.running=false;p.end=0;p.mode=p.mode==='focus'?'rest':'focus';p.rem=(p.mode==='focus'?p.focus:p.rest)*60;save();render();return}}const c=$('#pclock');if(c){c.textContent=String(Math.floor(p.rem/60)).padStart(2,'0')+':'+String(p.rem%60).padStart(2,'0');$('#pstate').textContent=(p.mode==='focus'?'Odaklanma':'Mola')+(p.running?' · çalışıyor':'');const full=(p.mode==='focus'?p.focus:p.rest)*60;$('#pbar').style.width=Math.max(0,Math.min(100,Math.round((1-p.rem/full)*100)))+'%';$('#prounds').textContent=p.rounds;const done=workedToday(),left=Math.max(0,(+p.goal||240)-done);if($('#pdone'))$('#pdone').textContent=hhh((done/60).toFixed(1));if($('#pleft'))$('#pleft').textContent=hhh((left/60).toFixed(1));if($('#pgoalbar'))$('#pgoalbar').style.width=Math.min(100,Math.round(done/Math.max(1,p.goal)*100))+'%'}}
+function route(){const h=location.hash.slice(1);view=['bugun','konular','deneme','ilerleme','hafta','odak','daha'].includes(h)?h:'bugun';render();scrollTo(0,0)}
+setInterval(timerTick,250);
 addEventListener('hashchange',route);
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-t]'),s=e.target.closest('[data-slot]'),o=e.target.closest('[data-o]'),f=e.target.closest('[data-f]'),dl=e.target.closest('[data-del]');
- if(e.target.id=='fs'){const c=+$('#fc').value,d=+$('#fd').value||0,y=+$('#fy').value||0;
+ if(e.target.id=='pstart'){const p=S.pom;if(p.running){p.rem=Math.max(0,Math.ceil((p.end-Date.now())/1000));p.running=false;p.end=0}else{if(p.mode==='focus'){const selector=$('#ptopic');if(selector)p.topic=selector.value;p.activeTopic=p.topic}if(p.rem<=0)p.rem=(p.mode=='focus'?p.focus:p.rest)*60;p.running=true;p.end=Date.now()+p.rem*1000}save();render()}
+ else if(e.target.id=='preset'){const p=S.pom;p.running=false;p.end=0;p.rem=(p.mode=='focus'?p.focus:p.rest)*60;save();render()}
+ else if(e.target.id=='pswitch'){const p=S.pom;p.running=false;p.end=0;p.mode=p.mode=='focus'?'rest':'focus';p.rem=(p.mode=='focus'?p.focus:p.rest)*60;save();render()}
+ else if(e.target.id=='psave'){const p=S.pom,f=Math.max(1,Math.min(360,Math.floor(+$('#pfocus').value||25))),r=Math.max(1,Math.min(120,Math.floor(+$('#prest').value||5))),g=Math.max(1,Math.min(360,Math.floor(+$('#pgoal').value||240)));p.focus=f;p.rest=r;p.goal=g;p.running=false;p.end=0;p.rem=(p.mode=='focus'?f:r)*60;save();render()}
+ else if(e.target.id=='fs'){const c=+$('#fc').value,d=+$('#fd').value||0,y=+$('#fy').value||0;
   if(!(c>0))msg='Çözülen soru sayısını gir.';else if(d+y>c)msg='Doğru ve yanlış toplamı çözülen sayıyı geçemez.';
   else{S.log.push({t:key(today()),ts:Date.now(),g:$('#fg').value,i:+$('#fk').value,c,d,y});save();msg='Kaydedildi. Konular ve İlerleme güncellendi.'}render()}
  else if(e.target.dataset.add!==undefined){const i=+e.target.dataset.add,c=+$('#qc').value,d=+$('#qd').value||0,y=+$('#qy').value||0;
@@ -161,9 +194,12 @@ document.addEventListener('click',e=>{
   if(!$('#dd').value||d+y>max){$('#dm').textContent='Doğru ve yanlış toplamı '+max+'’i geçemez.';return}
   S.den.push({n:$('#dn').value||t+' '+(S.den.length+1),t,d,y,dt:fd(today())});save();render()}
  else if(e.target.id=='bc'){$('#bk').value=JSON.stringify(S)}
- else if(e.target.id=='br'){try{S=Object.assign({st:{},q:{},den:[],done:{},log:[],lim:{}},JSON.parse($('#bk').value));save();render()}catch(x){$("#bk").value="Geçersiz yedek metni"}}
+ else if(e.target.id=='br'){try{S=Object.assign({st:{},q:{},den:[],done:{},log:[],lim:{},pom:{focus:25,rest:5,mode:'focus',rem:1500,end:0,running:false,rounds:0,goal:240,sessions:[],topic:'free',activeTopic:'free'}},JSON.parse($('#bk').value));S.pom=Object.assign({focus:25,rest:5,mode:'focus',rem:1500,end:0,running:false,rounds:0,goal:240,sessions:[],topic:'free',activeTopic:'free'},S.pom||{});if(!Array.isArray(S.pom.sessions))S.pom.sessions=[];save();render()}catch(x){$("#bk").value="Geçersiz yedek metni"}}
  else if(e.target.id=='th'){const r=document.documentElement;r.dataset.theme=r.dataset.theme=='dark'?'light':'dark'}
 });
 document.addEventListener('change',e=>{if(e.target.id=='fg'){$('#fk').innerHTML=konuOpts(e.target.value)}else if(e.target.dataset.lim){S.lim[e.target.dataset.lim]=Math.max(0,+e.target.value||0);save();render()}});
-route();
+function weatherLabel(code){if(code===0)return 'Açık';if([1,2,3].includes(code))return 'Az bulutlu';if([45,48].includes(code))return 'Sisli';if([51,53,55,56,57].includes(code))return 'Çiseleme';if([61,63,65,66,67,80,81,82].includes(code))return 'Yağışlı';if([71,73,75,77,85,86].includes(code))return 'Karlı';if([95,96,99].includes(code))return 'Fırtınalı';return 'Değişken'}
+async function loadWeather(){const el=$('#wthr');if(!el)return;try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=39.9334&longitude=32.8597&current=temperature_2m,weather_code,is_day,snowfall,precipitation&timezone=Europe%2FIstanbul');if(!r.ok)throw Error();const j=await r.json(),c=j.current,day=!!c.is_day;document.body.dataset.phase=day?'day':'night';el.innerHTML=`Ankara · <b>${Math.round(c.temperature_2m)}°C</b> · ${weatherLabel(c.weather_code)} · ${day?'gündüz':'gece'}`;el.title='Güncel veri: Open-Meteo'}catch(e){document.body.dataset.phase=(new Date().getHours()>=7&&new Date().getHours()<18)?'day':'night';el.textContent='Ankara · Hava bilgisi şu an alınamadı'}}
+function snowfall(){const canvas=$('#snow'),ctx=canvas.getContext('2d');let flakes=[];function resize(){const dpr=Math.min(2,devicePixelRatio||1);canvas.width=innerWidth*dpr;canvas.height=innerHeight*dpr;canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';ctx.setTransform(dpr,0,0,dpr,0,0);flakes=Array.from({length:innerWidth<600?52:100},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*2.2+.7,v:Math.random()*1.15+.38,dx:(Math.random()-.5)*.55,a:Math.random()*.55+.3}))}function draw(){ctx.clearRect(0,0,innerWidth,innerHeight);ctx.fillStyle='#eafaff';for(const f of flakes){ctx.globalAlpha=f.a;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();f.y+=f.v;f.x+=f.dx+Math.sin(f.y/85)*.18;if(f.y>innerHeight+4){f.y=-6;f.x=Math.random()*innerWidth}if(f.x<0)f.x=innerWidth;if(f.x>innerWidth)f.x=0}ctx.globalAlpha=1;requestAnimationFrame(draw)}resize();addEventListener('resize',resize);draw()}
+route();loadWeather();setInterval(loadWeather,30*60*1000);snowfall();
 </script></body></html>
