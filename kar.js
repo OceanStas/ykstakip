@@ -6,6 +6,7 @@
   var ZEMIN = 10;         // alttaki en fazla kar (piksel)
   var BIRIKME = 0.8;      // birikme hızı
   var RENK = "#ececec";   // kar rengi
+  var UCMA_HIZI = 900;    // top bundan hızlıysa kutudan düşer
 
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
@@ -17,7 +18,7 @@
     "position:fixed;top:0;left:0;pointer-events:none;z-index:9999";
   document.body.appendChild(canvas);
   var ctx = canvas.getContext("2d");
-  var w, h, taneler = [], kutular = [], toplar = [], tutulan = null;
+  var w, h, taneler = [], kutular = [], toplar = [];
   var zemin = { el: null, kar: [] }, kayitlar = new WeakMap();
   var onceki = 0, sonTarama = -1000, sonX = 0, liste = [zemin], sonKontrol = -1000, kontrol = true;
   var TELEFON = window.innerWidth < 600;
@@ -113,53 +114,76 @@
     })[0];
   }
 
-  function kure(x) {
-    var y = tutulan.yuzey, top = tutulan.top;
-    var yon = x >= sonX ? 1 : -1;
-    var bas = Math.floor((Math.min(x, sonX) - y.x - 16) / ADIM);
-    var son = Math.ceil((Math.max(x, sonX) - y.x + 16) / ADIM);
-    for (var i = Math.max(0, bas); i < Math.min(y.kar.length, son); i++) {
-      top.hacim += y.kar[i];
-      y.kar[i] = 0;
-    }
-    top.r = Math.min(24, 3 + Math.sqrt(top.hacim) * 0.9);
-    top.dx = x + yon * (16 + top.r) - y.x;
-    sonX = x;
-    if (top.dx < 0 || top.dx > y.gen) { // kenardan düştü
-      if (y.el) { top.yuzey = zemin; top.dx = Math.max(top.r, Math.min(w - top.r, y.x + top.dx)); }
-      else toplar.splice(toplar.indexOf(top), 1);
-      tutulan = null;
-    }
-  }
+  var sonZaman = 0;
 
-  function basla(x, py, hedef) {
-    if (hedef.closest && hedef.closest("a,button,input,select,textarea,label,nav,iframe")) return false;
-    var y = yakalaYuzey(x, py);
-    if (!y) return false;
-    tutulan = { yuzey: y, top: { yuzey: y, dx: x - y.x, hacim: 0, r: 3 } };
-    toplar.push(tutulan.top);
-    if (toplar.length > 6) toplar.shift();
-    sonX = x;
-    kure(x);
+  // İmleç ya da parmak geçince topu hızıyla iter (tıklamak gerekmez)
+  function it(x, py) {
+    var simdi = performance.now(), gecen = (simdi - sonZaman) / 1000;
+    var hiz = gecen > 0 && gecen < 0.1 ? (x - sonX) / Math.max(gecen, 0.008) : 0;
+    var oncekiX = gecen < 0.1 ? sonX : x;
+    sonX = x; sonZaman = simdi;
+    hiz = Math.max(-1600, Math.min(1600, hiz));
+    var top = toplar.filter(function (t) {
+      return !t.dusuyor && t.yuzey.gorunur &&
+        t.yuzey.x + t.dx > Math.min(oncekiX, x) - t.r - 14 &&
+        t.yuzey.x + t.dx < Math.max(oncekiX, x) + t.r + 14 &&
+        Math.abs(t.yuzey.ust - t.r - py) < t.r + 26;
+    })[0];
+    if (!top) {
+      if (Math.abs(hiz) < 40) return false;
+      var y = yakalaYuzey(x, py);
+      if (!y) return false;
+      top = { yuzey: y, dx: x - y.x + (hiz > 0 ? 8 : -8), hacim: 0, r: 3 };
+      toplar.push(top);
+      if (toplar.length > 6) toplar.shift();
+    }
+    // yavaş dokunuşta da top, imlecin ters yönüne doğru yuvarlanır
+    if (Math.abs(hiz) < 150) hiz = (Math.abs(hiz) >= 40 ? hiz > 0 : top.yuzey.x + top.dx >= x) ? 150 : -150;
+    top.vx = hiz * 0.8;
     return true;
   }
-  function bitir() { tutulan = null; }
 
-  window.addEventListener("mousedown", function (e) {
-    if (e.button === 0 && basla(e.clientX, e.clientY, e.target)) e.preventDefault();
-  });
-  window.addEventListener("mousemove", function (e) { if (tutulan) kure(e.clientX); });
-  window.addEventListener("mouseup", bitir);
+  function sil(top) { toplar.splice(toplar.indexOf(top), 1); }
+
+  function hareket(top, dt) {
+    var y = top.yuzey;
+    // alttaki kardan yapılan toplar kısa sürede erir
+    if (!y.el && !top.dusuyor) {
+      top.omur = (top.omur || 0) + dt;
+      if (top.omur > 1.5) { sil(top); return; }
+    }
+    if (top.dusuyor) {
+      top.vy += 900 * dt;
+      top.vx *= Math.exp(-1.5 * dt);
+      top.px = Math.max(top.r, Math.min(w - top.r, top.px + top.vx * dt)); // ekranda kalır
+      top.py += top.vy * dt;
+      if (top.py >= zemin.ust - top.r) sil(top); // aşağı inince dağılır, birikmez
+      return;
+    }
+    if (!top.vx) return;
+    top.dx += top.vx * dt;
+    var bas = Math.max(0, Math.floor((top.dx - top.r) / ADIM));
+    var son = Math.min(y.kar.length, Math.ceil((top.dx + top.r) / ADIM));
+    for (var i = bas; i < son; i++) { top.hacim += y.kar[i]; y.kar[i] = 0; }
+    top.r = Math.min(24, 3 + Math.sqrt(top.hacim) * 0.9);
+    top.vx *= Math.exp(-1.8 * dt); // sürtünme
+    if (Math.abs(top.vx) < 6) top.vx = 0;
+    var disarida = top.dx < 0 || top.dx > y.gen;
+    if (!y.el) { if (disarida) { top.dx = Math.max(top.r, Math.min(y.gen - top.r, top.dx)); top.vx = 0; } }
+    else if (disarida || Math.abs(top.vx) > UCMA_HIZI) {
+      top.dusuyor = true;
+      top.px = y.x + top.dx; top.py = y.ust - top.r;
+      top.vy = Math.abs(top.vx) > UCMA_HIZI ? -160 : 0;
+    }
+  }
+
+  window.addEventListener("mousemove", function (e) { it(e.clientX, e.clientY); });
   window.addEventListener("touchstart", function (e) {
-    basla(e.touches[0].clientX, e.touches[0].clientY, e.target);
+    sonX = e.touches[0].clientX; sonZaman = performance.now();
   }, { passive: true });
   window.addEventListener("touchmove", function (e) {
-    if (!tutulan) return;
-    e.preventDefault();
-    kure(e.touches[0].clientX);
+    if (it(e.touches[0].clientX, e.touches[0].clientY)) e.preventDefault();
   }, { passive: false });
-  window.addEventListener("touchend", bitir);
-  window.addEventListener("touchcancel", bitir);
   window.addEventListener("resize", boyutlandir);
 
   function ciz(zaman) {
@@ -193,12 +217,14 @@
     ctx.globalAlpha = 1;
 
     liste.forEach(yuzeyCiz);
-    toplar.forEach(function (top) {
+    toplar.slice().forEach(function (top) {
+      hareket(top, dt);
       var y = top.yuzey;
-      if (!y.gorunur) return;
+      if (!top.dusuyor && !y.gorunur) return;
       ctx.fillStyle = RENK;
       ctx.beginPath();
-      ctx.arc(y.x + top.dx, y.ust - top.r + 1, top.r, 0, 7);
+      if (top.dusuyor) ctx.arc(top.px, top.py, top.r, 0, 7);
+      else ctx.arc(y.x + top.dx, y.ust - top.r + 1, top.r, 0, 7);
       ctx.fill();
     });
     requestAnimationFrame(ciz);
