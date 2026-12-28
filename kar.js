@@ -6,7 +6,7 @@
   var HIZ = 1;                 // düşme hızı
   var RENK = "255, 255, 255";  // aşağıda gündüz/geceye göre seçilir
   var BIRIKME = 1;             // birikme hızı
-  var EN_YUKSEK = 60;          // yağışla oluşabilecek en yüksek kar (piksel)
+  var EN_YUKSEK = 32;          // yığının yüksekliği içerik alanını kapatmasın
   var KUREK = 35;              // küreğin yarı genişliği (piksel)
 
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
