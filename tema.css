@@ -15,3 +15,15 @@ html.gece body::before{opacity:0;}html.gece body::after{opacity:1;}
 @media(max-width:600px){body::before,body::after{background-position:65% bottom}.winter-head{background-color:rgba(12,25,36,.88)}}
 @media(prefers-reduced-transparency:reduce){.card,.winter-head{backdrop-filter:none;}}
 .winter-edge{left:8px;right:auto;justify-content:flex-start;font-size:clamp(36px,5vw,62px);}
+/* Kardan adam ve eski kar şeridini gizle */
+.winter-edge, .snowbank { display: none !important; }
+
+/* Telefonda görsel daha çok görünsün */
+@media (max-width: 600px) {
+  body { padding-bottom: 35vh; }
+  body::before, body::after { background-position: 85% bottom; }
+  .card, .winter-head {
+    background: rgba(12,25,36,.62);
+    backdrop-filter: blur(3px);
+  }
+}
