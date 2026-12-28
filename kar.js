@@ -126,7 +126,8 @@
       var s = Math.round(t.x / ADIM);
       var zemin = h - (yigin[s] || 0);
       if (t.y >= zemin) {
-        if (yigin[s] < EN_YUKSEK) {
+        var kenarBolgesi = t.x < w * 0.16 || t.x > w * 0.84;
+        if (kenarBolgesi && yigin[s] < EN_YUKSEK) {
           var miktar = t.r * BIRIKME;
           ekle(s - 1, miktar);
           ekle(s, miktar * 2);
